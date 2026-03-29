@@ -1,0 +1,60 @@
+.education-entry,
+.experience-entry {
+  background: #f9fafb;
+  padding: 1.5rem;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid #3b82f6;
+}
+
+.entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.entry-header h4 {
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.entry-header .btn-remove {
+  margin-left: auto;
+}
+
+.form-helper-text {
+  margin-bottom: 1rem;
+  color: #666;
+  line-height: 1.6;
+}
+
+.form-empty-state {
+  margin-bottom: 1.5rem;
+  color: #666;
+  line-height: 1.6;
+}
+
+.text-action-button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #3b82f6;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.text-action-button:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.text-action-danger {
+  color: #dc2626;
+}
+
+.text-action-danger:hover {
+  color: #b91c1c;
+}
