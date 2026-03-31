@@ -1,8 +1,10 @@
-
+﻿
 import { getResumeFontStack } from '../../../theme/resumeFonts';
+import { getSkillLines } from '../../../utils/formatSkills';
 
 export default function MinimalTemplate({ data }) {
   const selectedFont = getResumeFontStack(data?.fontFamily);
+  const skillLines = getSkillLines(data?.skills);
 
   return (
     <div
@@ -54,7 +56,7 @@ export default function MinimalTemplate({ data }) {
             <div key={idx} style={{ marginBottom: '16px' }}>
               <p style={{ margin: 0, fontWeight: 600 }}>{exp.position}</p>
               <p style={{ margin: 0, color: '#6B7280', fontSize: '0.9rem' }}>
-                {exp.company} • {exp.startDate} - {exp.endDate}
+                {exp.company} â€¢ {exp.startDate} - {exp.endDate}
               </p>
             </div>
           ))}
@@ -70,23 +72,34 @@ export default function MinimalTemplate({ data }) {
             <div key={idx} style={{ marginBottom: '16px' }}>
               <p style={{ margin: 0, fontWeight: 600 }}>{edu.degree}</p>
               <p style={{ margin: 0, color: '#6B7280', fontSize: '0.9rem' }}>
-                {edu.school} • {edu.graduationYear}
+                {edu.school} â€¢ {edu.graduationYear}
               </p>
+              {edu.gpa && (
+                <p style={{ margin: 0, color: '#6B7280', fontSize: '0.9rem' }}>
+                  GPA / Percentage: {edu.gpa}
+                </p>
+              )}
             </div>
           ))}
         </section>
       )}
 
-      {data?.skills && data.skills.length > 0 && (
+      {skillLines.length > 0 && (
         <section>
           <h2 style={{ fontSize: '0.9rem', fontWeight: 700, textTransform: 'uppercase', marginBottom: '12px', letterSpacing: '0.1em' }}>
             Skills
           </h2>
-          <p style={{ margin: 0, color: '#6B7280', lineHeight: 1.8 }}>
-            {data.skills.join(' • ')}
-          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {skillLines.map((skill, idx) => (
+              <p key={idx} style={{ margin: 0, color: '#6B7280', lineHeight: 1.8 }}>
+                {skill}
+              </p>
+            ))}
+          </div>
         </section>
       )}
     </div>
   );
 }
+
+

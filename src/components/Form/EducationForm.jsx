@@ -11,6 +11,7 @@ export default function EducationForm() {
       degree: '',
       field: '',
       graduationYear: '',
+      gpa: '',
     });
   };
 
@@ -29,7 +30,7 @@ export default function EducationForm() {
       <h2>Education</h2>
 
       <p className="form-helper-text">
-        Add each school, degree, and graduation year you want shown on the resume preview.
+        Add each school, degree, graduation year, and GPA/percentage you want shown on the resume preview.
       </p>
 
       {resume.education.length === 0 && (
@@ -95,6 +96,19 @@ export default function EducationForm() {
                 value={edu.graduationYear}
                 onChange={(e) => handleChange(index, e)}
                 placeholder="2023"
+              />
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div className="form-group">
+              <label>GPA / Percentage</label>
+              <input
+                type="text"
+                name="gpa"
+                value={edu.gpa || ''}
+                onChange={(e) => handleChange(index, e)}
+                placeholder="3.8/4.0 or 85%"
               />
             </div>
           </div>

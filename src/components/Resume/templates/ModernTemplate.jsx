@@ -1,4 +1,5 @@
 import ATSOptimizedBase from './ATSOptimizedBase';
+import { getSkillLines } from '../../../utils/formatSkills';
 
 export default function ModernTemplate({ data }) {
   const customStyles = {
@@ -112,19 +113,29 @@ export default function ModernTemplate({ data }) {
               <div style={customStyles.skillCategoryTitle}>
                 {skillGroup.category}
               </div>
-              <div style={customStyles.skillsList}>
-                {skillGroup.items.join(' • ')}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                {getSkillLines(skillGroup.items).map((skill, skillIdx) => (
+                  <p key={skillIdx} style={customStyles.skillsList}>
+                    {skill}
+                  </p>
+                ))}
               </div>
             </div>
           ))}
         </div>
       );
     }
-    
+
+    const skillLines = getSkillLines(skills);
+
     return (
-      <p style={customStyles.skillsList}>
-        {skills.join(' • ')}
-      </p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        {skillLines.map((skill, idx) => (
+          <p key={idx} style={customStyles.skillsList}>
+            {skill}
+          </p>
+        ))}
+      </div>
     );
   };
 
@@ -169,7 +180,7 @@ export default function ModernTemplate({ data }) {
               </p>
               {edu.gpa && (
                 <p style={customStyles.description}>
-                  GPA: {edu.gpa}
+                  GPA / Percentage: {edu.gpa}
                 </p>
               )}
             </article>

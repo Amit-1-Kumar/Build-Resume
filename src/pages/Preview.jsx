@@ -9,8 +9,8 @@ import Button from '../components/UI/Button';
 export default function Preview() {
   const { resume } = useContext(ResumeContext);
 
-  const handleDownload = () => {
-    downloadPDF(resume.personal.name || 'resume');
+  const handleDownload = async () => {
+    await downloadPDF(resume.personal.name || 'resume');
   };
 
   const TemplateComponent = getTemplate(resume.template);

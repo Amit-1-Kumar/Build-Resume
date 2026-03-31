@@ -138,10 +138,48 @@ export default function PreviewPanel() {
                   color: '#4b5563',
                 }}
               >
-                {[resume.personal.email, resume.personal.phone, resume.personal.portfolio]
+                {
+                  /* Display contact links: email | phone | portfolio | github | linkedin */
+                }
+                {[
+                  resume.personal.email ? resume.personal.email : null,
+                  resume.personal.phone ? resume.personal.phone : null,
+                ]
                   .filter(Boolean)
-                  .join(' | ')}
-              </p>
+                  .map((item, idx) => (
+                    <span key={`contact-${idx}`} style={{ marginRight: 6 }}>
+                      {item}
+                      {idx < 1 && (resume.personal.portfolio || resume.personal.github || resume.personal.linkedin) ? ' | ' : ''}
+                    </span>
+                  ))}
+                {resume.personal.portfolio ? (
+                  <a href={resume.personal.portfolio} target="_blank" rel="noreferrer" style={{ color: '#0B6B58' }}>
+                    {resume.personal.portfolio}
+                  </a>
+                ) : null}
+                {resume.personal.portfolio && (resume.personal.github || resume.personal.linkedin) ? ' | ' : ''}
+                {resume.personal.github ? (
+                  <a
+                    href={resume.personal.github.startsWith('http') ? resume.personal.github : `https://github.com/${resume.personal.github}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: '#0B6B58' }}
+                  >
+                    {resume.personal.github.startsWith('http') ? resume.personal.github : `github.com/${resume.personal.github}`}
+                  </a>
+                ) : null}
+                {resume.personal.github && resume.personal.linkedin ? ' | ' : ''}
+                {resume.personal.linkedin ? (
+                  <a
+                    href={resume.personal.linkedin.startsWith('http') ? resume.personal.linkedin : `https://www.linkedin.com/in/${resume.personal.linkedin}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: '#0B6B58' }}
+                  >
+                    {resume.personal.linkedin.startsWith('http') ? resume.personal.linkedin : `linkedin.com/in/${resume.personal.linkedin}`}
+                  </a>
+                ) : null}
+                </p>
             </header>
 
             {resume.personal.summary && (
@@ -217,6 +255,11 @@ export default function PreviewPanel() {
                       </p>
                     )}
                     {edu.field && <p style={{ ...sectionTextStyle, marginTop: '4px' }}>{edu.field}</p>}
+                    {edu.gpa && (
+                      <p style={{ ...sectionTextStyle, marginTop: '4px' }}>
+                        GPA / Percentage: {edu.gpa}
+                      </p>
+                    )}
                   </div>
                 ))}
               </section>

@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import { motion } from 'framer-motion';
 import { ResumeContext } from '../../context/ResumeContext';
 import { downloadPDF } from '../../utils/exportPDF';
-import Button from '../ui/Button';
+import Button from '../UI/Button';
 
 export default function Sidebar() {
   const {

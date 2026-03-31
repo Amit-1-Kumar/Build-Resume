@@ -68,6 +68,31 @@ export default function PersonalInfo() {
         />
       </div>
 
+      <div className="form-row">
+        <div className="form-group">
+          <label htmlFor="github">GitHub (username)</label>
+          <input
+            type="text"
+            id="github"
+            name="github"
+            value={resume.personal.github}
+            onChange={handleChange}
+            placeholder="your-github-username"
+          />
+        </div>
+        <div className="form-group">
+          <label htmlFor="linkedin">LinkedIn (profile URL or id)</label>
+          <input
+            type="text"
+            id="linkedin"
+            name="linkedin"
+            value={resume.personal.linkedin}
+            onChange={handleChange}
+            placeholder="https://www.linkedin.com/in/your-id or your-id"
+          />
+        </div>
+      </div>
+
       <div className="form-group">
         <label htmlFor="summary">Professional Summary</label>
         <textarea

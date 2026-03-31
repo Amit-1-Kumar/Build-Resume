@@ -1,8 +1,10 @@
-import ATSOptimizedBase from './ATSOptimizedBase';
+﻿import ATSOptimizedBase from './ATSOptimizedBase';
 import { getResumeFontStack } from '../../../theme/resumeFonts';
+import { getSkillLines } from '../../../utils/formatSkills';
 
 export default function CreativeTemplate({ data }) {
   const selectedFont = getResumeFontStack(data?.fontFamily);
+  const skillLines = getSkillLines(data?.skills);
 
   const customStyles = {
     container: {
@@ -116,14 +118,12 @@ export default function CreativeTemplate({ data }) {
         }}>
           {data?.personal?.name || 'Your Name'}
         </h1>
-        
         <div style={customStyles.contactInfo}>
           {data?.personal?.email && <div style={{ marginBottom: '8px' }}>📧 {data.personal.email}</div>}
           {data?.personal?.phone && <div style={{ marginBottom: '8px' }}>📱 {data.personal.phone}</div>}
           {data?.personal?.location && <div style={{ marginBottom: '8px' }}>📍 {data.personal.location}</div>}
           {data?.personal?.linkedin && <div style={{ marginBottom: '8px' }}>💼 {data.personal.linkedin}</div>}
         </div>
-
         {data?.personal?.summary && (
           <SidebarSection title="Summary">
             <p style={{ margin: 0, fontSize: '11px', lineHeight: 1.5 }}>
@@ -132,18 +132,22 @@ export default function CreativeTemplate({ data }) {
           </SidebarSection>
         )}
 
-        {data?.skills && data.skills.length > 0 && (
+        {skillLines.length > 0 && (
           <SidebarSection title="Skills">
-            <p style={{ margin: 0, fontSize: '11px', lineHeight: 1.6 }}>
-              {data.skills.join(' • ')}
-            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              {skillLines.map((skill, idx) => (
+                <p key={idx} style={{ margin: 0, fontSize: '11px', lineHeight: 1.6 }}>
+                  {skill}
+                </p>
+              ))}
+            </div>
           </SidebarSection>
         )}
 
         {data?.languages && data.languages.length > 0 && (
           <SidebarSection title="Languages">
             <p style={{ margin: 0, fontSize: '11px', lineHeight: 1.6 }}>
-              {data.languages.map(lang => `${lang.name} (${lang.proficiency})`).join(' • ')}
+              {data.languages.map(lang => `${lang.name} (${lang.proficiency})`).join(' â€¢ ')}
             </p>
           </SidebarSection>
         )}
@@ -158,7 +162,7 @@ export default function CreativeTemplate({ data }) {
               <article key={idx} style={{ marginBottom: '24px' }}>
                 <h3 style={customStyles.jobTitle}>{exp.position}</h3>
                 <p style={customStyles.companyInfo}>
-                  {exp.company} • {exp.location && `${exp.location} • `}{exp.startDate} - {exp.endDate}
+                  {exp.company} â€¢ {exp.location && `${exp.location} â€¢ `}{exp.startDate} - {exp.endDate}
                 </p>
                 {exp.description && (
                   <p style={customStyles.description}>
@@ -186,11 +190,11 @@ export default function CreativeTemplate({ data }) {
               <article key={idx} style={{ marginBottom: '20px' }}>
                 <h3 style={customStyles.jobTitle}>{edu.degree}</h3>
                 <p style={customStyles.companyInfo}>
-                  {edu.school} • {edu.location && `${edu.location} • `}{edu.graduationYear}
+                  {edu.school} â€¢ {edu.location && `${edu.location} â€¢ `}{edu.graduationYear}
                 </p>
                 {edu.gpa && (
                   <p style={customStyles.description}>
-                    GPA: {edu.gpa}
+                    GPA / Percentage: {edu.gpa}
                   </p>
                 )}
               </article>
@@ -205,7 +209,7 @@ export default function CreativeTemplate({ data }) {
               <article key={idx} style={{ marginBottom: '16px' }}>
                 <h3 style={customStyles.jobTitle}>{cert.name}</h3>
                 <p style={customStyles.companyInfo}>
-                  {cert.issuer} • {cert.date}
+                  {cert.issuer} â€¢ {cert.date}
                 </p>
               </article>
             ))}
@@ -215,3 +219,6 @@ export default function CreativeTemplate({ data }) {
     </div>
   );
 }
+
+
+

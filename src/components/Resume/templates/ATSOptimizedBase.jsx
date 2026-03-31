@@ -1,9 +1,11 @@
-
+﻿
 import { getResumeFontStack } from '../../../theme/resumeFonts';
+import { getSkillLines } from '../../../utils/formatSkills';
 
 // ATS-optimized base template with semantic structure
 export default function ATSOptimizedBase({ data, children, customStyles = {} }) {
   const selectedFont = getResumeFontStack(data?.fontFamily);
+  const skillLines = getSkillLines(data?.skills);
 
   const baseStyles = {
     container: {
@@ -125,7 +127,7 @@ export default function ATSOptimizedBase({ data, children, customStyles = {} }) 
             <article key={idx} style={baseStyles.jobEntry}>
               <h3 style={baseStyles.jobTitle}>{exp.position}</h3>
               <p style={baseStyles.companyInfo}>
-                {exp.company} • {exp.location && `${exp.location} • `}{exp.startDate} - {exp.endDate}
+                {exp.company} â€¢ {exp.location && `${exp.location} â€¢ `}{exp.startDate} - {exp.endDate}
               </p>
               {exp.description && (
                 <p style={baseStyles.description}>
@@ -153,11 +155,11 @@ export default function ATSOptimizedBase({ data, children, customStyles = {} }) 
             <article key={idx} style={baseStyles.jobEntry}>
               <h3 style={baseStyles.jobTitle}>{edu.degree}</h3>
               <p style={baseStyles.companyInfo}>
-                {edu.school} • {edu.location && `${edu.location} • `}{edu.graduationYear}
+                {edu.school} â€¢ {edu.location && `${edu.location} â€¢ `}{edu.graduationYear}
               </p>
               {edu.gpa && (
                 <p style={baseStyles.description}>
-                  GPA: {edu.gpa}
+                  GPA / Percentage: {edu.gpa}
                 </p>
               )}
             </article>
@@ -165,12 +167,16 @@ export default function ATSOptimizedBase({ data, children, customStyles = {} }) 
         </section>
       )}
 
-      {data?.skills && data.skills.length > 0 && (
+      {skillLines.length > 0 && (
         <section style={baseStyles.section}>
           <h2 style={baseStyles.sectionTitle}>Skills</h2>
-          <p style={baseStyles.skillsList}>
-            {data.skills.join(' • ')}
-          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {skillLines.map((skill, idx) => (
+              <p key={idx} style={baseStyles.skillsList}>
+                {skill}
+              </p>
+            ))}
+          </div>
         </section>
       )}
 
@@ -178,3 +184,5 @@ export default function ATSOptimizedBase({ data, children, customStyles = {} }) 
     </div>
   );
 }
+
+

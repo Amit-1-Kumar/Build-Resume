@@ -12,6 +12,8 @@ function getResumeText(resume) {
     resume.personal?.email,
     resume.personal?.phone,
     resume.personal?.portfolio,
+    resume.personal?.github,
+    resume.personal?.linkedin,
     resume.personal?.summary,
     ...(resume.skills || []),
     ...(resume.experience || []).flatMap((item) => [
@@ -23,6 +25,7 @@ function getResumeText(resume) {
       item.school,
       item.degree,
       item.field,
+      item.gpa,
     ]),
     ...(resume.projects || []).flatMap((item) => [
       item.name,

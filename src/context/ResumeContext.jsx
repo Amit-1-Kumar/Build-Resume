@@ -12,6 +12,8 @@ export const ResumeProvider = ({ children }) => {
       phone: '',
       address: '',
       portfolio: '',
+      github: '',
+      linkedin: '',
       summary: '',
     },
     jobDescription: '',

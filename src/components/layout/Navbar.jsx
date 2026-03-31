@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
-import Button from '../ui/Button';
+import Button from '../UI/Button';
 
 export default function Navbar() {
   const { isAuthenticated, profile, signOut, loading } = useAuth();

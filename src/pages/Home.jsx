@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import Button from '../components/ui/Button';
+import Button from '../components/UI/Button';
 
 export default function Home() {
   const features = [
