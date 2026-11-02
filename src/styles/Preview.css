@@ -109,3 +109,63 @@
   border-radius: 20px;
   font-size: 0.9rem;
 }
+
+/* ─── Print / PDF Styles ─────────────────────────────────────────── */
+
+@page {
+  size: A4;
+  margin: 0; /* template padding already provides gutters */
+}
+
+@media print {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide all UI chrome */
+  .navbar,
+  .sidebar,
+  .form-panel,
+  nav,
+  header:not(#resume-preview-source header),
+  button,
+  a[href="/builder"] {
+    display: none !important;
+  }
+
+  /* Reset the page wrapper */
+  body > #root,
+  body > #root > * {
+    background: #fff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Reset the resume preview container */
+  #resume-preview,
+  #resume-preview-source {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important; /* @page already supplies the margin */
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    zoom: 1 !important;
+    overflow: visible !important;
+  }
+
+  /* Prevent awkward page breaks inside entries */
+  .resume-section,
+  .job-entry,
+  article,
+  section {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}

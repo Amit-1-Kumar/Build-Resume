@@ -182,21 +182,99 @@ select:disabled {
   cursor: not-allowed;
 }
 
+@page {
+  size: A4;
+  margin: 25.4mm;
+}
+
 /* Print Styles */
 @media print {
+  html,
   body {
-    background: white;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: #fff;
     color: #000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
-  .no-print {
-    display: none !important;
+  #root {
+    display: block;
+    min-height: 0;
+  }
+
+  #root * {
+    visibility: hidden !important;
+  }
+
+  #resume-preview,
+  #resume-preview * {
+    visibility: visible !important;
   }
 
   #resume-preview {
-    box-shadow: none;
-    background: white;
-    color: #000;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    zoom: 1 !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  #resume-preview > div {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  #resume-preview-source {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  #resume-preview-source > div {
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print,
+  .navbar,
+  .sidebar,
+  .form-panel,
+  button {
+    display: none !important;
+  }
+
+  .resume-section,
+  .job-entry,
+  #resume-preview-source section,
+  #resume-preview-source article {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 

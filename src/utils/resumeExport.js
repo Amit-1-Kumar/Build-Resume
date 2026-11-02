@@ -1,6 +1,20 @@
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
+const MM_PER_INCH = 25.4;
+const DEFAULT_MARGIN_INCHES = 0.5;
+const DEFAULT_MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024;
+const DEFAULT_PDF_COMPRESSION_PRESETS = [
+  { scaleRatio: 1, imageQuality: 0.92 },
+  { scaleRatio: 0.85, imageQuality: 0.88 },
+  { scaleRatio: 0.72, imageQuality: 0.84 },
+  { scaleRatio: 0.6, imageQuality: 0.8 },
+  { scaleRatio: 0.5, imageQuality: 0.76 },
+  { scaleRatio: 0.4, imageQuality: 0.72 },
+  { scaleRatio: 0.3, imageQuality: 0.68 },
+  { scaleRatio: 0.22, imageQuality: 0.6 },
+];
+
 export class ResumeExporter {
   constructor() {
     this.defaultOptions = {
@@ -9,7 +23,10 @@ export class ResumeExporter {
       scale: 2,
       useCORS: true,
       allowTaint: true,
-      backgroundColor: '#ffffff'
+      backgroundColor: '#ffffff',
+      marginInches: DEFAULT_MARGIN_INCHES,
+      maxFileSizeBytes: DEFAULT_MAX_FILE_SIZE_BYTES,
+      pdfCompressionPresets: DEFAULT_PDF_COMPRESSION_PRESETS,
     };
   }
 
@@ -32,32 +49,39 @@ export class ResumeExporter {
         windowHeight: element.scrollHeight
       });
 
-      // Create PDF
-      const imgData = canvas.toDataURL('image/png', exportOptions.quality);
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: exportOptions.format
-      });
+      const marginMm = this.toMillimeters(exportOptions.marginInches);
+      const maxFileSizeBytes = Number.isFinite(Number(exportOptions.maxFileSizeBytes))
+        ? Number(exportOptions.maxFileSizeBytes)
+        : DEFAULT_MAX_FILE_SIZE_BYTES;
+      const compressionPresets =
+        Array.isArray(exportOptions.pdfCompressionPresets) && exportOptions.pdfCompressionPresets.length > 0
+          ? exportOptions.pdfCompressionPresets
+          : DEFAULT_PDF_COMPRESSION_PRESETS;
+      let selectedPdf = null;
 
-      // Calculate dimensions to fit the page
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      const imgWidth = canvas.width;
-      const imgHeight = canvas.height;
-      
-      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
-      const imgX = (pdfWidth - imgWidth * ratio) / 2;
-      const imgY = 0;
+      for (const preset of compressionPresets) {
+        const candidateCanvas = this.createScaledCanvas(canvas, preset.scaleRatio);
+        const candidatePdf = this.createPdfFromCanvas(candidateCanvas, {
+          format: exportOptions.format,
+          marginMm,
+          imageQuality: preset.imageQuality,
+        });
+        selectedPdf = candidatePdf;
 
-      // Add image to PDF
-      pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+        if (candidatePdf.sizeBytes <= maxFileSizeBytes) {
+          break;
+        }
+      }
 
-      // Save the PDF
-      pdf.save(filename);
+      if (!selectedPdf || selectedPdf.sizeBytes > maxFileSizeBytes) {
+        this.showLoadingState(false);
+        throw new Error('Unable to keep the exported PDF under 4 MB. Please reduce content and try again.');
+      }
+
+      selectedPdf.pdf.save(filename);
       
       this.showLoadingState(false);
-      return { success: true, filename };
+      return { success: true, filename, sizeBytes: selectedPdf.sizeBytes };
     } catch (error) {
       console.error('Error exporting to PDF:', error);
       this.showLoadingState(false);
@@ -95,6 +119,70 @@ export class ResumeExporter {
       this.showLoadingState(false);
       throw error;
     }
+  }
+
+  toMillimeters(inches) {
+    const parsedInches = Number(inches);
+    const safeInches = Number.isFinite(parsedInches) ? parsedInches : DEFAULT_MARGIN_INCHES;
+    return Math.max(0, safeInches) * MM_PER_INCH;
+  }
+
+  createScaledCanvas(sourceCanvas, scaleRatio) {
+    if (!sourceCanvas || scaleRatio >= 0.999) {
+      return sourceCanvas;
+    }
+
+    const nextWidth = Math.max(1, Math.floor(sourceCanvas.width * scaleRatio));
+    const nextHeight = Math.max(1, Math.floor(sourceCanvas.height * scaleRatio));
+
+    const resizedCanvas = document.createElement('canvas');
+    resizedCanvas.width = nextWidth;
+    resizedCanvas.height = nextHeight;
+
+    const resizedContext = resizedCanvas.getContext('2d');
+    if (!resizedContext) {
+      return sourceCanvas;
+    }
+
+    resizedContext.fillStyle = '#ffffff';
+    resizedContext.fillRect(0, 0, nextWidth, nextHeight);
+    resizedContext.drawImage(sourceCanvas, 0, 0, nextWidth, nextHeight);
+    return resizedCanvas;
+  }
+
+  createPdfFromCanvas(canvas, { format = 'a4', marginMm = 0, imageQuality = 0.9 } = {}) {
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format,
+      compress: true,
+    });
+
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const contentWidth = Math.max(1, pageWidth - marginMm * 2);
+    const contentHeight = Math.max(1, pageHeight - marginMm * 2);
+    const imgData = canvas.toDataURL('image/jpeg', imageQuality);
+    const imgWidth = contentWidth;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+    let heightLeft = imgHeight;
+    let position = 0;
+
+    pdf.addImage(imgData, 'JPEG', marginMm, marginMm + position, imgWidth, imgHeight, undefined, 'FAST');
+    heightLeft -= contentHeight;
+
+    while (heightLeft > 0.01) {
+      position = heightLeft - imgHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'JPEG', marginMm, marginMm + position, imgWidth, imgHeight, undefined, 'FAST');
+      heightLeft -= contentHeight;
+    }
+
+    const pdfBuffer = pdf.output('arraybuffer');
+    const sizeBytes = pdfBuffer.byteLength;
+
+    return { pdf, sizeBytes };
   }
 
   printResume(element) {

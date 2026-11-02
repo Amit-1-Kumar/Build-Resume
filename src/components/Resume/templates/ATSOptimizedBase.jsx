@@ -1,4 +1,4 @@
-﻿
+
 import { getResumeFontStack } from '../../../theme/resumeFonts';
 import { getSkillLines } from '../../../utils/formatSkills';
 
@@ -19,6 +19,10 @@ export default function ATSOptimizedBase({ data, children, customStyles = {} }) 
       textRendering: 'optimizeLegibility',
       WebkitFontSmoothing: 'antialiased',
       MozOsxFontSmoothing: 'grayscale',
+      wordSpacing: 'normal',
+      letterSpacing: 'normal',
+      wordBreak: 'normal',
+      overflowWrap: 'normal',
       ...customStyles.container,
       fontFamily: selectedFont,
     },

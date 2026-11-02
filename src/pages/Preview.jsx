@@ -1,4 +1,5 @@
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
+import '../styles/Preview.css';
 import { motion } from 'framer-motion';
 import { ResumeContext } from '../context/ResumeContext';
 import { downloadPDF } from '../utils/exportPDF';
@@ -8,9 +9,19 @@ import Button from '../components/UI/Button';
 
 export default function Preview() {
   const { resume } = useContext(ResumeContext);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const handleDownload = async () => {
-    await downloadPDF(resume.personal.name || 'resume');
+    if (isDownloading) {
+      return;
+    }
+
+    setIsDownloading(true);
+    try {
+      await downloadPDF(resume.personal.name || 'resume');
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   const TemplateComponent = getTemplate(resume.template);
@@ -44,8 +55,8 @@ export default function Preview() {
         </h1>
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-            <Button variant="primary" size="lg" onClick={handleDownload}>
-              📥 Download PDF
+            <Button variant="primary" size="lg" onClick={handleDownload} disabled={isDownloading}>
+              {isDownloading ? 'Generating PDF...' : 'Download PDF'}
             </Button>
           </motion.div>
           <Link to="/builder" style={{ textDecoration: 'none' }}>

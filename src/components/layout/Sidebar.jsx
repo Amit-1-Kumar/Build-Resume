@@ -1,10 +1,11 @@
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ResumeContext } from '../../context/ResumeContext';
 import { downloadPDF } from '../../utils/exportPDF';
 import Button from '../UI/Button';
 
 export default function Sidebar() {
+  const [isDownloading, setIsDownloading] = useState(false);
   const {
     resume,
     updateResume,
@@ -18,8 +19,17 @@ export default function Sidebar() {
     saveToCloudSuccess,
   } = useContext(ResumeContext);
 
-  const handleDownload = () => {
-    downloadPDF(resume.personal.name || 'resume');
+  const handleDownload = async () => {
+    if (isDownloading) {
+      return;
+    }
+
+    setIsDownloading(true);
+    try {
+      await downloadPDF(resume.personal.name || 'resume');
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   const handleSaveToCloud = async () => {
@@ -308,6 +318,7 @@ export default function Sidebar() {
               variant="primary"
               size="lg"
               onClick={handleDownload}
+              disabled={isDownloading}
               style={{
                 width: '100%',
                 fontSize: '1.1rem',
@@ -315,7 +326,7 @@ export default function Sidebar() {
                 letterSpacing: '0.5px',
               }}
             >
-              Download PDF
+              {isDownloading ? 'Generating PDF...' : 'Download PDF'}
             </Button>
           </motion.div>
         </motion.div>

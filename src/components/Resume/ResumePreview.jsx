@@ -206,7 +206,7 @@ export default function ResumePreview({ data, templateName = 'modern' }) {
       </div>
 
       {/* Resume Preview */}
-      <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+      <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
         <div style={{
           width: '100%',
           maxWidth: '8.5in',
@@ -218,10 +218,8 @@ export default function ResumePreview({ data, templateName = 'modern' }) {
           <div 
             ref={resumeRef}
             style={{
-              transform: 'scale(0.75)',
-              transformOrigin: 'top center',
-              width: '133.33%', // Compensate for scale
-              marginBottom: '-33.33%' // Compensate for scale
+              zoom: 0.75,
+              width: '100%',
             }}
           >
             <Template data={data} />
